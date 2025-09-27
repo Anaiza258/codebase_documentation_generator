@@ -1,0 +1,762 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Documentation Generator</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+       
+body {
+      background: radial-gradient(circle at 20% 30%, #1e3c72 0%, transparent 40%),
+              radial-gradient(circle at 80% 70%, #2a5298 0%, transparent 40%),
+              linear-gradient(135deg, #0f172a, #1e293b, #1f2a3d);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  font-family: 'Roboto', sans-serif;
+  min-height: 100vh;
+}
+
+.hero-section {
+    min-height: 90vh;
+}
+
+
+.hero-title {
+    background: linear-gradient(90deg, #ffffff, #90caf9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.highlight-badge {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.highlight-badge:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.hero-cta {
+    background: linear-gradient(90deg, #3d7bf0, #5e92f3);
+    box-shadow: 0 6px 16px rgba(61, 123, 240, 0.25);
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.hero-cta:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(61, 124, 240, 0.308);
+    background: linear-gradient(90deg, #5e92f3, #3d7bf0);
+}
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+/* tool section  */
+.upload-container {
+    background: linear-gradient(135deg, #fafafaa6 10%, #bdd1fad1 80%); 
+    border: 1px solid rgba(159,186,220,0.13);
+}
+
+.tool-section-heading {
+    background: #fff;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.tab-container {
+    display: flex;
+    position: relative;
+    background: rgba(19, 25, 37, 0.5);
+    border-radius: 12px;
+    padding: 6px;
+    margin-bottom: 25px;
+}
+
+.btn-tab {
+    flex: 1;
+    position: relative;
+    background-color: transparent;
+    border: none;
+    padding: 12px 20px;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-tab.active {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.tab-indicator {
+    position: absolute;
+    height: calc(100% - 12px);
+    width: calc(50% - 6px);
+    background: linear-gradient(135deg, #3d7bf0, #5e92f3);
+    border-radius: 8px;
+    z-index: 0;
+    left: 6px;
+    top: 6px;
+    transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    box-shadow: 0 2px 8px rgba(61, 123, 240, 0.3);
+}
+
+.tab-container.github-active .tab-indicator {
+    transform: translateX(100%);
+}
+
+.dropzone {
+    background: rgba(19, 25, 37, 0.489);
+    transition: all 0.18s;
+}
+
+.dropzone:hover {
+    background: rgba(19, 25, 37, 0.404);
+    border-color: var(--secondary) !important;
+}
+
+.dropzone:hover i {
+    transform: scale(1.09);
+}
+
+/*  Loading Section */
+
+#loading-section {
+    display: none; 
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#loading-section .card {
+    background: rgba(73, 93, 124, 0.95);  
+    border: 1px solid rgba(94, 146, 243, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(13, 23, 41, 0.3);
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+}
+
+/* Modified Progress Bar Animation */
+.progress-container {
+    margin: 1.5rem 0;
+}
+
+.progress {
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #3d7bf0, #5e92f3);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* New Animation with 3 phases */
+@keyframes documentationProgress {
+    0% {
+        width: 0%;
+        background: linear-gradient(90deg, #3d7bf0, #5e92f3);
+    }
+    50% {
+        width: 50%;
+        background: linear-gradient(90deg, #3d7bf0, #5e92f3);
+    }
+    100% {
+        width: 100%;
+        background: linear-gradient(90deg, #3d7bf0, #00c896);
+    }
+}
+
+#loading-section .progress-bar {
+    animation: documentationProgress 3s ease-in-out infinite;
+}
+
+/* Loading text animation */
+.loading-text {
+    text-align: center;
+    color: #a3b7ca;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.loading-text::after {
+    content: '...';
+    animation: loadingDots 1.5s infinite;
+}
+
+@keyframes loadingDots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+
+#loading-section h4 {
+    color: #e0e6ed;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+#loading-section p {
+    color: #a3b7ca;
+    margin-bottom: 1.5rem;
+}
+
+/* Enhanced Results Section */
+#results-section {
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+}
+
+#results-section .card {
+    background: rgba(73, 93, 124, 0.95); 
+    border: 1px solid rgba(94, 146, 243, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(13, 23, 41, 0.3);
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+}
+
+#results-section .text-success {
+    color: #28a745 !important;
+}
+
+#results-section h3 {
+    color: #e0e6ed;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+#results-section p {
+    color: #a3b7ca;
+    margin-bottom: 1.5rem;
+}
+
+#results-section .btn {
+    padding: 0.75rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+#results-section .btn-success {
+    background: linear-gradient(to right, #28a745, #5e92f3);
+    border: none;
+}
+
+#results-section .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+#results-section .btn-outline-primary {
+    color: #5e92f3;
+    border: 1px solid #5e92f3;
+    background: transparent;
+}
+
+#results-section .btn-outline-primary:hover {
+    background: rgba(94, 146, 243, 0.1);
+}
+
+/* Animation for checkmark */
+#results-section .fa-check-circle {
+    animation: bounceIn 0.6s ease;
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#generateDocs {
+  background: linear-gradient(145deg, #1a2332 0%, #2d3b5e 100%);
+  border: 1px solid rgba(94, 146, 243, 0.2);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+  box-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  transition: all 0.15s ease;
+}
+
+#generateDocs:hover {
+  background: linear-gradient(145deg, #233354 0%, #1e2a47 100%);
+  border-color: rgba(94, 146, 243, 0.4);
+  box-shadow: 
+    0 4px 8px rgba(0, 0, 0, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+    </style>
+</head>
+<body >
+
+  <section class="hero-section position-relative min-vh-80 d-flex align-items-center py-5 overflow-hidden">
+    <!-- Background Elements -->
+    <div class="hero-bg position-absolute top-0 start-0 w-100 h-100" style="background-image: url('https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=2070'); filter: brightness(0.4); z-index: -2;"></div>
+    <div class="hero-overlay position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.7) 0%, rgba(23, 37, 84, 0.7) 100%); z-index: -1;"></div>
+    
+    <!-- Content -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 text-center">
+                <h1 class="hero-title display-3 fw-bold mb-4">Code Documentation Generator</h1>
+                <p class="hero-subtitle lead text-white opacity-90 mb-5 mx-auto" style="max-width: 800px; line-height: 1.4;">
+                    Automatically generate comprehensive, developer-friendly documentation for your codebase using AI
+                </p>
+                
+                <div class="hero-highlights d-flex justify-content-center gap-3 mb-5 flex-wrap">
+                    <span class="highlight-badge d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill">
+                        <i class="fas fa-bolt text-primary"></i>
+                        <span>Fast Generation</span>
+                    </span>
+                    <span class="highlight-badge d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill">
+                        <i class="fas fa-robot text-primary"></i>
+                        <span>AI-Powered</span>
+                    </span>
+                    <span class="highlight-badge d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill">
+                        <i class="fas fa-code text-primary"></i>
+                        <span>Multi-Language</span>
+                    </span>
+                    <span class="highlight-badge d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill">
+                        <i class="fas fa-file-alt text-primary"></i>
+                        <span>Complete Docs</span>
+                    </span>
+                </div>
+                
+                <a href="#workflow-section" class="hero-cta btn btn-primary btn-lg px-4 py-3 fw-semibold">
+                    Generate Documentation
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- Tool Section -->
+<section class="tool-section py-5 position-relative">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 text-center mb-5">
+                <h2 class="tool-section-heading display-5 fw-bold mb-3">
+                   </i>Generate Your Documentation
+                </h2>
+                <p class="tool-section-subheading  text-light opacity-85 mx-auto" style="max-width: 700px; font-size: 17px;">
+                    Simple to use, powerful documentation generator for your code
+                </p>
+            </div>
+        </div>
+        
+        <div class="row justify-content-center" id="workflow-section">
+            <div class="col-lg-8">
+                <div class="upload-container p-4 p-md-5 rounded-4 shadow-lg">
+                    <!-- Upload Section -->
+                    <div class="mb-4">
+                        <h2 class="mb-3">Provide Your Codebase</h2>
+                        
+                        <div class="tab-container  rounded-3 p-1 mb-4 position-relative"  id="tabContainer">
+                            <button type="button" class="btn btn-tab active" id="uploadTab" onclick="switchTab('upload')">
+                                <i class="fas fa-file-archive me-2"></i>Upload ZIP
+                            </button>
+                            <button type="button" class="btn btn-tab" id="githubTab" onclick="switchTab('github')">
+                                <i class="fab fa-github me-2"></i>GitHub Repo
+                            </button>
+                            <div class="tab-indicator"></div>
+                        </div>
+
+                        <div id="uploadSection">
+                            <label for="zipUpload" class="form-label d-flex align-items-center mb-3 fs-5 fw-semibold">
+                                <i class="fas fa-file-code text-dark me-2"></i>Upload Your Codebase
+                            </label>
+                            <div class="dropzone border-2 border-dashed border-primary border-opacity-25 rounded-3 p-5 text-center mb-3 cursor-pointer transition-all" id="dropzone">
+                                <i class="fas fa-upload fa-2x text-dark mb-3"></i>
+                                <p class="mb-0">Drag & drop your ZIP file here or click to browse</p>
+                                <input type="file" id="zipUpload" class="form-control d-none" accept=".zip">
+                            </div>
+                            <div class="file-info text-muted small mt-3" id="fileInfo"></div>
+                        </div>
+
+                        <div id="githubSection" class="d-none">
+                            <label for="githubUrl" class="form-label d-flex align-items-center mt-3 mb-2 fw-semibold">
+                                <i class="fas fa-link text-primary me-2"></i>Paste GitHub Repository Link
+                            </label>
+                            <input style="border: none;" type="url" class="form-control shadow-sm bg-dark bg-opacity-25  py-3 mt-3 " 
+                                   id="githubUrl" placeholder="https://github.com/user/repo">
+                        </div>
+                    </div>
+
+                    <!-- Config Prompt -->
+                    <div class="config-prompt d-flex justify-content-between align-items-center border-top border-light border-opacity-25 pt-3 mt-4 cursor-pointer" 
+                         id="configPrompt">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-cog text-dark me-2"></i>
+                            <span>Configure your API key and select an AI model</span>
+                        </div>
+                        <i class="fas fa-chevron-down" id="settingsIcon"></i>
+                    </div>
+
+                    <!-- Config Section -->
+                    <div class="config-section mt-4" id="configSection">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="aiModel" class="form-label d-flex align-items-center mb-2 fw-semibold">
+                                    <i class="fas fa-robot text-dark me-2"></i>AI Model
+                                </label>
+                                <select style="border: none;" id="aiModel" class="form-select shadow-sm bg-dark bg-opacity-25 text-dark py-3">
+                                    <option value="openai">OpenAI</option>
+                                    <option value="gemini">Gemini</option>
+                                    <option value="deepseek">DeepSeek</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 position-relative">
+                                <label for="apiKey" class="form-label d-flex align-items-center mb-2 fw-semibold">
+                                    <i class="fas fa-key text-dark me-2"></i>API Key
+                                </label>
+                                <div class="position-relative">
+                                    <input  style="border: none;" type="password" class="form-control  shadow-sm bg-dark bg-opacity-25 text-dark py-3 pe-5" 
+                                           id="apiKey" placeholder="Your API key" >
+                                    <i class="fas fa-eye-slash position-absolute top-50 end-0 translate-middle-y me-3 cursor-pointer" 
+                                       id="toggleApiKey"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Documentation Button -->
+                    <div class="btn-generate-container text-center mt-5">
+                        <button class="btn btn-primary btn-lg px-5 py-3 fw-semibold shadow-lg" id="generateDocs">
+                            <i class="fas fa-magic me-2"></i>Generate Documentation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- Loading Section (Initially Hidden) -->
+    <div class="card-centered position-fixed top-0 start-0 w-100 vh-100 bg-dark bg-opacity-75 d-none justify-content-center align-items-center" id="loading-section" style="z-index: 9999;">
+        <div class="card border-0 shadow-lg p-4" style="width: 400px;">
+            <div class="text-center">
+                <h4 class="fw-bold mb-3">Generating Documentation</h4>
+                <p class="mb-4">This may take a few moments depending on the size of your codebase.</p>
+                <div class="progress bg-dark" style="height: 6px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                </div>
+                <p class="loading-text">Processing your codebase</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section (Initially Hidden) -->
+    <div class="card-centered position-fixed top-0 start-0 w-100 vh-100 bg-dark bg-opacity-75 d-none justify-content-center align-items-center" id="results-section" style="z-index: 9999;">
+        <div class="card border-0 shadow-lg p-4" style="width: 400px;">
+            <div class="text-center">
+                <div class="text-success mb-3">
+                    <i class="fas fa-check-circle fa-3x"></i>
+                </div>
+                <h3 class="fw-bold mb-3">Documentation Generated Successfully!</h3>
+                <p class="mb-4">Your documentation has been generated and is ready for download.</p>
+                <div class="d-grid gap-2">
+                    <a href="/download" class="btn btn-success" id="download-btn">
+                        <i class="fas fa-download me-2"></i>Download Documentation
+                    </a>
+                    <button class="btn btn-outline-primary" id="generate-again-btn">
+                        <i class="fas fa-redo me-2"></i>Generate Another
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+<footer class="bg-dark text-light py-5 mt-5">
+  <div class="container">
+    <div class="row gy-4">
+
+      <!-- Brand & Description -->
+      <div class="col-md-4">
+        <h5 class="fw-bold mb-3">
+          <i class="fas fa-file-code text-primary me-2"></i>DocuGen AI
+        </h5>
+        <p class="small opacity-75">
+          Effortlessly generate clean, developer-ready documentation for your projects using AI. Powered by DeepSeek, OpenAI, Gemini, and more.
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-md-4">
+        <h6 class="fw-bold mb-3">Quick Links</h6>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><a href="#workflow-section" class="text-light text-decoration-none opacity-75 hover-link">Generate Docs</a></li>
+          <li class="mb-2"><a href="#" class="text-light text-decoration-none opacity-75 hover-link">How it Works</a></li>
+          <li class="mb-2"><a href="#" class="text-light text-decoration-none opacity-75 hover-link">Contact</a></li>
+          <li><a href="#" class="text-light text-decoration-none opacity-75 hover-link">Privacy Policy</a></li>
+        </ul>
+      </div>
+
+      <!-- Social & Contact -->
+      <div class="col-md-4">
+        <h6 class="fw-bold mb-3">Connect With Us</h6>
+        <div class="d-flex gap-3 mb-3">
+          <a href="#" class="text-light fs-5"><i class="fab fa-github"></i></a>
+          <a href="#" class="text-light fs-5"><i class="fab fa-linkedin"></i></a>
+          <a href="#" class="text-light fs-5"><i class="fab fa-twitter"></i></a>
+        </div>
+        <p class="small opacity-75 mb-0"><i class="fas fa-envelope me-2"></i>support@docugen.ai</p>
+      </div>
+
+    </div>
+
+    <hr class="border-light opacity-25 my-4">
+
+    <div class="text-center small opacity-50">
+      © 2025 DocuGen AI — All rights reserved.
+    </div>
+  </div>
+</footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+
+
+ // Tab Switching Function
+        function switchTab(tabName) {
+            const uploadTab = document.getElementById("uploadTab");
+            const githubTab = document.getElementById("githubTab");
+            const uploadSection = document.getElementById("uploadSection");
+            const githubSection = document.getElementById("githubSection");
+            const tabContainer = document.getElementById("tabContainer");
+
+            if (tabName === 'upload') {
+                uploadSection.classList.remove("d-none");
+                githubSection.classList.add("d-none");
+                uploadTab.classList.add("active");
+                githubTab.classList.remove("active");
+                tabContainer.classList.remove("github-active");
+            } else {
+                githubSection.classList.remove("d-none");
+                uploadSection.classList.add("d-none");
+                githubTab.classList.add("active");
+                uploadTab.classList.remove("active");
+                tabContainer.classList.add("github-active");
+            }
+        }
+
+    // Show/Hide Config Section
+    const settingsIcon = document.getElementById("settingsIcon");
+        const configSection = document.getElementById("configSection");
+
+        settingsIcon.addEventListener("click", function () {
+            if (configSection.style.display === "none" || configSection.style.display === "") {
+                configSection.style.display = "block";
+            } else {
+                configSection.style.display = "none";
+            }
+        });
+
+        // Toggle between Upload ZIP and Paste Repo Link
+        const uploadTab = document.getElementById("uploadTab");
+        const githubTab = document.getElementById("githubTab");
+        const uploadSection = document.getElementById("uploadSection");
+        const githubSection = document.getElementById("githubSection");
+
+        uploadTab.addEventListener("click", function () {
+            uploadSection.classList.remove("d-none");
+            githubSection.classList.add("d-none");
+            uploadTab.classList.add("active");
+            githubTab.classList.remove("active");
+        });
+
+        githubTab.addEventListener("click", function () {
+            githubSection.classList.remove("d-none");
+            uploadSection.classList.add("d-none");
+            githubTab.classList.add("active");
+            uploadTab.classList.remove("active");
+        });
+
+        // Handle Drag & Drop for ZIP upload
+        const dropzone = document.getElementById("dropzone");
+        const zipUpload = document.getElementById("zipUpload");
+        const fileInfo = document.getElementById("fileInfo");
+
+        dropzone.addEventListener("click", () => zipUpload.click());
+        dropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropzone.style.backgroundColor = "#e9ecef";
+        });
+        dropzone.addEventListener("dragleave", (e) => {
+            e.preventDefault();
+            dropzone.style.backgroundColor = "white";
+        });
+        dropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zipUpload.files = e.dataTransfer.files;
+        });
+
+        // Handle file selection
+        zipUpload.addEventListener("change", handleFileChange);
+
+        function handleFileChange() {
+            if (zipUpload.files && zipUpload.files[0]) {
+                const file = zipUpload.files[0];
+                if (!file.name.endsWith(".zip")) {
+                    fileInfo.innerHTML = '<span class="text-danger">Invalid file type. Please upload a ZIP file.</span>';
+                    zipUpload.value = ""; // Clear the file input
+                } else {
+                    const size = file.size;
+                    const formattedSize =
+                        size < 1024
+                            ? size + " bytes"
+                            : size < 1024 * 1024
+                            ? (size / 1024).toFixed(1) + " KB"
+                            : (size / (1024 * 1024)).toFixed(1) + " MB";
+
+                    // Display file name and size with a success message
+                    fileInfo.innerHTML = `<span class="text-success"><i class="fas fa-check-circle me-1"></i> ${file.name} (${formattedSize})</span>`;
+                }
+            } else {
+                fileInfo.innerHTML = "";
+            }
+        }
+
+       // Submit form logic
+document.getElementById("generateDocs").addEventListener("click", () => {
+    const model = document.getElementById("aiModel").value;
+    const apiKey = document.getElementById("apiKey").value;
+    const zipFile = document.getElementById("zipUpload").files[0];
+    const githubUrl = document.getElementById("githubUrl").value;
+    const loadingSection = document.getElementById("loading-section");
+    const resultsSection = document.getElementById("results-section");
+    const downloadBtn = document.getElementById("download-btn");
+    const generateAgainBtn = document.getElementById("generate-again-btn");
+
+    // Validate inputs
+    if (!apiKey) {
+        alert("Please provide an API key.");
+        return;
+    }
+
+    if (!zipFile && !githubUrl) {
+        alert("Please upload a ZIP file or provide a GitHub repository link.");
+        return;
+    }
+
+    // Prepare data for submission
+    const formData = new FormData();
+    formData.append("model", model);
+    formData.append("api_key", apiKey);
+
+    if (zipFile) {
+        formData.append("file", zipFile);
+    } else {
+        formData.append("github_url", githubUrl);
+    }
+
+    // Show loading animation - use both methods to ensure it works
+    loadingSection.classList.remove("d-none");
+    loadingSection.style.display = "flex";
+
+    fetch("/upload", {
+        method: "POST",
+        body: formData,
+    })
+    .then((response) => response.json())
+    .then((data) => {
+        // Hide loading animation
+        loadingSection.classList.add("d-none");
+        loadingSection.style.display = "none";
+
+        if (data.success) {
+            // Update results section with download link
+            downloadBtn.setAttribute("href", data.download_url);
+            resultsSection.classList.remove("d-none");
+            resultsSection.style.display = "flex";
+
+            // "Generate Again" button
+            generateAgainBtn.addEventListener("click", () => {
+                resultsSection.classList.add("d-none");
+                resultsSection.style.display = "none";
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        } else {
+            alert("Error: " + data.error);
+        }
+    })
+    .catch((error) => {
+        // Hide loading animation
+        loadingSection.classList.add("d-none");
+        loadingSection.style.display = "none";
+        console.error("Error:", error);
+        alert("An unexpected error occurred.");
+    });
+});
+
+          // Start loading animation
+        function startLoadingAnimation() {
+            const progress = document.querySelector(".loading-progress");
+            if (progress) {
+                progress.style.animation = "none";
+                setTimeout(() => {
+                    progress.style.animation = "progressBar 2s ease infinite";
+                }, 10);
+            }
+        }
+
+        // Toggle API Key Visibility
+        const apiKey = document.getElementById("apiKey");
+    const toggleApiKey = document.getElementById("toggleApiKey");
+
+    toggleApiKey.addEventListener("click", function () {
+      const isPasswordHidden = apiKey.getAttribute("type") === "password";
+      apiKey.setAttribute("type", isPasswordHidden ? "text" : "password");
+
+      if (isPasswordHidden) {
+        this.classList.remove("fa-eye-slash");
+        this.classList.add("fa-eye");
+      } else {
+        this.classList.remove("fa-eye");
+        this.classList.add("fa-eye-slash");
+      }
+    });
+
+
+    </script>
+</body>
+</html> 

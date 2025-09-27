@@ -1,0 +1,7 @@
+File: static.zip
+Directory: static
+Directory: templates
+File: static\style1 - Copy.css
+File: static\style1.css
+File: static\style2.css
+File: templates\index.html
